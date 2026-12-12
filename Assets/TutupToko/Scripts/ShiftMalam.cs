@@ -1,7 +1,6 @@
 using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using static TutupToko.Benda;
 
@@ -31,7 +30,11 @@ namespace TutupToko
         public AudioSource bell, keys, drop, cans, switchSound, rolling, locking, sting;
         [Header("Tampilan")]
         public GameObject menu, hud;
-        public Text heading, details, action, objective, prompt, caption, message;
+        public MenuToko layar;
+        public Text objective, prompt, caption, message;
+        public string Prompt { get; set; } = "";
+        public Jeda jeda;
+        public Sutradara sutradara;
         public bool subtitles = true;
         public float bellDelay = 1.65f;
 
@@ -47,23 +50,29 @@ namespace TutupToko
             buttonRest = bellButton.localPosition;
             playful = Random.value < .55f;
             key.GetComponent<Collider>().enabled = false;
-            Panel("KETAHUAN!", "T U T U P   T O K O\n\nWASD   Jalan      Mouse   Lihat      F   Senter\nE   Interaksi      G   Lepas      Esc   Jeda", "E     Mulai shift");
+            jeda.LoadSettings();
+            layar.Buka();
         }
 
-        void Panel(string title, string body, string button)
+        public void MulaiShift()
         {
+            Resume();
+            Set(Tahap.Persiapan, "Baca catatan di meja kasir");
+            Notice("Radio dan kamera ada di meja piket, dekat pintu.", 6);
+        }
+
+        void Pause()
+        {
+            paused = true;
             Time.timeScale = 0;
             AudioListener.pause = true;
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
             hud.SetActive(false);
-            menu.SetActive(true);
-            heading.text = title;
-            details.text = body;
-            action.text = button;
+            jeda.Open(false);
         }
 
-        void Resume()
+        public void Resume()
         {
             paused = false;
             menu.SetActive(false);
@@ -82,46 +91,14 @@ namespace TutupToko
             Cursor.visible = true;
         }
 
-        void PausePanel()
-        {
-            Panel("JEDA", "Sensitivitas   - / +    " + player.sensitivity.ToString("0.000") +
-                "\nC    Teks suara    " + (subtitles ? "Aktif" : "Mati") +
-                "\nF    Kedipan lampu    " + (ambience.flicker ? "Aktif" : "Mati") +
-                "\nR    Ulangi shift       Q    Keluar", "Esc     Lanjut");
-        }
-
         void Update()
         {
             var k = Keyboard.current;
-            if (k == null) return;
-            if (Stage == Tahap.Mulai)
-            {
-                if (k.eKey.wasPressedThisFrame)
-                {
-                    Resume();
-                    Set(Tahap.Persiapan, "Baca catatan di meja kasir");
-                    Notice("Radio dan kamera ada di meja piket, dekat pintu.", 6);
-                }
-                return;
-            }
-            if (Stage == Tahap.Selesai || paused)
-            {
-                if (k.rKey.wasPressedThisFrame) SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
-                if (k.qKey.wasPressedThisFrame) Application.Quit();
-                if (!paused) return;
-                if (k.cKey.wasPressedThisFrame) subtitles = !subtitles;
-                if (k.fKey.wasPressedThisFrame) ambience.flicker = !ambience.flicker;
-                if (k.minusKey.wasPressedThisFrame) player.sensitivity = Mathf.Max(.025f,player.sensitivity-.015f);
-                if (k.equalsKey.wasPressedThisFrame) player.sensitivity = Mathf.Min(.35f,player.sensitivity+.015f);
-                if (k.escapeKey.wasPressedThisFrame) Resume();
-                else PausePanel();
-                return;
-            }
+            if (k == null || paused) return;
             if (!Playing) return;
             if (k.escapeKey.wasPressedThisFrame && !jobs.Monitoring)
             {
-                paused = true;
-                PausePanel();
+                Pause();
                 return;
             }
             if (Time.time > messageUntil) message.text = "";
@@ -129,10 +106,12 @@ namespace TutupToko
             timer += Time.deltaTime;
             hintTimer += Time.deltaTime;
             TickDoll();
+            sutradara.Tick();
         }
 
         void Set(Tahap next, string text = null)
         {
+            sutradara.Cut();
             Stage = next;
             doll.roam.ResetState();
             timer = hintTimer = 0;
@@ -173,12 +152,13 @@ namespace TutupToko
                 case Jenis.Kait: text = "E   Periksa kait kunci"; break;
                 default: text = jobs.Prompt(item); break;
             }
-            prompt.text = text;
+            Prompt = text;
         }
 
         public void Interact(Benda item)
         {
             if (!Playing) return;
+            if(item.jenis!=Jenis.Kertas && item.jenis!=Jenis.Layar) player.hands.Reach();
             switch (item.jenis)
             {
                 case Jenis.Catatan:
@@ -229,7 +209,7 @@ namespace TutupToko
                         Notice(warehouseLights.activeSelf ? "Ambil kunci dulu." : "Lampunya sudah mati.");
                         return;
                     }
-                    lever.localRotation = Quaternion.Euler(29,0,0);
+                    StartCoroutine(PullLever());
                     Sound(switchSound,"Klik");
                     warehouseLights.SetActive(false);
                     ambience.Blackout(chase);
@@ -255,7 +235,7 @@ namespace TutupToko
                     shackle.localPosition += Vector3.down * .055f;
                     Sound(locking,"Gembok terkunci");
                     Set(Tahap.Akhir,"Toko terkunci");
-                    prompt.text = "";
+                    Prompt = "";
                     StartCoroutine(End());
                     break;
                 default:
@@ -265,6 +245,17 @@ namespace TutupToko
         }
 
         bool Outside() => player.transform.position.z < shutter.position.z - .42f;
+
+        IEnumerator PullLever()
+        {
+            var start = lever.localRotation;
+            for (float t=0; t<1; t+=Time.deltaTime*5)
+            {
+                lever.localRotation = Quaternion.Slerp(start,Quaternion.Euler(29,0,0),Mathf.SmoothStep(0,1,t));
+                yield return null;
+            }
+            lever.localRotation = Quaternion.Euler(29,0,0);
+        }
 
         void Ring()
         {
@@ -304,12 +295,8 @@ namespace TutupToko
             yield return ambience.Farewell(chase);
             yield return new WaitForSeconds(2.3f);
             Stage = Tahap.Selesai;
-            if (jobs.Berbagi)
-                Panel("TEMAN SHIFT", "Dua denting bel dari dalam.\nSatu kaleng meluncur ke kakimu.\nSatu buat dia, satu buatmu.", "R   Main lagi       Q   Keluar");
-            else if (chase)
-                Panel("KETINGGALAN", "Tokonya sudah terkunci.\nLalu ada yang mengetuk dari sebelahmu.\nDia ikut keluar?!", "R   Main lagi       Q   Keluar");
-            else
-                Panel("KASIR BARU", "Dari dalam terdengar satu bunyi bel.\nBesok, biar dia saja yang jaga.", "R   Main lagi       Q   Keluar");
+            layar.Show(jobs.Berbagi ? MenuToko.Layar.TemanShift :
+                chase ? MenuToko.Layar.Ketinggalan : MenuToko.Layar.KasirBaru);
         }
 
         void PlaceKey(Transform point)
@@ -368,6 +355,7 @@ namespace TutupToko
             Transform[] path = doll.route;
             Vector3 pos = player.transform.position;
             bool watched = !player.hands.Hidden && doll.Seen(player.mata);
+            sutradara.watched = watched;
             if (Stage >= Tahap.Kabur && Stage <= Tahap.Celah && Time.time >= jingleTime)
             {
                 Sound(keys,"Gemerincing kunci");

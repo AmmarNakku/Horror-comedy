@@ -20,7 +20,10 @@ namespace TutupToko
         Penjaga player;
         ShiftMalam shift;
         RenderTexture film;
-        Vector3 initial;
+        Vector3 initial, posisiSenter;
+        Quaternion grip;
+        Vector2 lag;
+        float reachUntil, pickupUntil, clickUntil, phase, gait;
         float lastShot;
         bool takingPhoto;
 
@@ -29,6 +32,8 @@ namespace TutupToko
             player = GetComponent<Penjaga>();
             shift = player.shift;
             initial = socket.localPosition;
+            grip = socket.localRotation;
+            posisiSenter = torch.localPosition;
         }
 
         void OnDestroy()
@@ -38,18 +43,42 @@ namespace TutupToko
             Destroy(film);
         }
 
+        public void Gerak(float stride, float amount, Vector2 turn)
+        {
+            phase = stride;
+            gait = amount;
+            lag = Vector2.Lerp(lag,Vector2.ClampMagnitude(turn,3),1-Mathf.Exp(-Time.deltaTime*12));
+        }
+
+        public void Reach()
+        {
+            if (!Held && !shift.jobs.BawaSapu) reachUntil=Time.time+.34f;
+        }
+
         void LateUpdate()
         {
-            if (!shift.Playing || shift.jobs.Monitoring) return;
-            float sway = Mathf.Sin(Time.time*2.4f)*.005f;
-            socket.localPosition = initial + new Vector3(0,sway,0);
-            torch.localRotation = Quaternion.Euler(-6+sway*110,11,0);
+            if (!shift.Playing || shift.jobs.Monitoring || takingPhoto) return;
+            float breath = player.gerak ? Mathf.Sin(Time.time*2.4f)*.004f : 0;
+            float lift = Mathf.Cos(2*phase)*gait*.012f;
+            float side = Mathf.Sin(phase)*gait*.016f;
+            float tap = Mathf.Sin(Mathf.Clamp01((clickUntil-Time.time)/.21f)*Mathf.PI);
+            torch.localPosition = posisiSenter+new Vector3(-side,breath-lift,.008f*gait);
+            torch.localRotation = Quaternion.Euler(-6+breath*115+lag.y-6*tap,11-lag.x,side*110);
+            float pick = Mathf.SmoothStep(0,1,(pickupUntil-Time.time)/.32f);
+            bool reaching = !Held && Time.time<reachUntil && !shift.jobs.BawaSapu;
+            if (arm.gameObject.activeSelf!=(Held || reaching)) arm.gameObject.SetActive(Held || reaching);
+            float reach = reaching ? Mathf.Sin((reachUntil-Time.time)/.34f*Mathf.PI) : 0;
+            var rest = new Vector3(side-.004f*lag.x,breath-lift+.003f*lag.y,0);
+            var reachPose = new Vector3(-.21f*reach,-.26f+.35f*reach,.16f*reach);
+            socket.localPosition = initial+rest+(reaching ? reachPose : new Vector3(-.10f,-.125f,.12f)*pick);
+            socket.localRotation = grip * Quaternion.Euler(22*pick-21*reach+lag.y,-18*reach-lag.x,side*120-24*reach-13*pick);
         }
 
         public bool Handle(Keyboard keys, RaycastHit hit, Benda item)
         {
             if (keys.fKey.wasPressedThisFrame)
             {
+                clickUntil=Time.time+.21f;
                 beam.SetActive(!beam.activeSelf);
                 click.Play();
             }
@@ -61,10 +90,12 @@ namespace TutupToko
                 if (shift.jobs.BawaSapu || !hit.collider) return false;
                 var prop = hit.collider.GetComponentInParent<Barang>();
                 if (!prop) return false;
-                shift.prompt.text = "E   Ambil " + prop.name;
+                shift.Prompt = "E   Ambil " + prop.name;
                 if (interact)
                 {
                     Held = prop;
+                    pickupUntil=Time.time+.32f;
+                    reachUntil=0;
                     arm.gameObject.SetActive(true);
                     prop.Pick(socket);
                     click.Play();
@@ -75,7 +106,7 @@ namespace TutupToko
             if (action) Use();
             if (Hidden)
             {
-                shift.prompt.text = "Klik kiri   Keluar dari dus";
+                shift.Prompt = "Klik kiri   Keluar dari dus";
                 return true;
             }
             string extra = Held.jenis switch
@@ -87,7 +118,7 @@ namespace TutupToko
             };
             bool give = item && item.jenis == Benda.Jenis.Hadiah &&
                 Held.jenis == Barang.Jenis.Kaleng && !shift.jobs.Berbagi;
-            shift.prompt.text = (give ? "E   Beri Si Kayu minuman" : "E   Taruh") + "    G   Lepas" + extra;
+            shift.Prompt = (give ? "E   Beri Si Kayu minuman" : "E   Taruh") + "    G   Lepas" + extra;
             if (takingPhoto) return true;
             if (give && interact)
             {
@@ -176,6 +207,7 @@ namespace TutupToko
             Held.Put(center,angle,place ? Vector3.zero : transform.forward*1.7f);
             shift.doll.roam.Hear(Held);
             ClearHand();
+            Reach();
         }
     }
 }

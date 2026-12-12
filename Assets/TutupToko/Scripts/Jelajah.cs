@@ -54,8 +54,18 @@ namespace TutupToko
             return best;
         }
 
+        public void Sembunyi()
+        {
+            Cover=FindCover(shift.player.mata.transform.position);
+            doll.Frozen=doll.Reaching=false;
+            if (!Cover) { ResetState(); return; }
+            State=Perilaku.Bersembunyi;
+            deadline=Time.time+4.5f;
+        }
+
         public void Think(bool watched)
         {
+            if (shift.sutradara.Lihat(watched)) return;
             var player = shift.player;
             Vector3 eye = player.mata.transform.position;
             Vector3 pos = player.transform.position;

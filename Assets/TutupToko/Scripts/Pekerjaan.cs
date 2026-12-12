@@ -17,6 +17,15 @@ namespace TutupToko
         public Text nomor;
         public AudioSource gesek, beep, engsel, ketuk;
         public bool Monitoring => channel >= 0;
+        public int Selesai => index;
+        public string NamaTugas(int posisi) => order[posisi] switch
+        {
+            Tugas.Kulkas => "Isi kulkas",
+            Tugas.Lantai => "Sapu lantai",
+            _ => "Periksa CCTV"
+        };
+        public float SweepProgress => BawaSapu ? held : 0;
+        public bool BolehGanggu => Active && !leaving && Sekarang != Tugas.Rekaman && !BawaSapu;
         public bool Berbagi { get; private set; }
         public Tugas Sekarang => order[index];
         public bool Active => shift.Stage == ShiftMalam.Tahap.Rapikan;
@@ -83,7 +92,7 @@ namespace TutupToko
                     "Ambil sapu di sebelah pintu masuk",
                 _ => "Periksa monitor CCTV di meja kasir"
             };
-            shift.objective.text = $"0{index+1}    /    {task}";
+            shift.objective.text = task;
         }
 
         public string Prompt(Benda item)
@@ -149,7 +158,7 @@ namespace TutupToko
             channel = value;
             shift.player.mata.enabled = !Monitoring;
             overlay.SetActive(Monitoring);
-            shift.prompt.text = "";
+            shift.Prompt = "";
             beep.Play();
             if (!Monitoring)
             {
@@ -191,6 +200,7 @@ namespace TutupToko
         void Finish(string line)
         {
             leaving = true;
+            shift.sutradara.Cut();
             sapuKayu.gameObject.SetActive(false);
             next = Mathf.Min(next - 1, route.Length - 2);
             doll.Frozen = doll.Reaching = false;

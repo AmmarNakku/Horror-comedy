@@ -11,13 +11,12 @@ namespace TutupToko
         public GameObject neon;
         public Light emergency;
         public bool flicker = true;
-        float nextThunder, nextBuzz;
+        float nextThunder;
         bool flickering, dark;
 
         void Start()
         {
             nextThunder = Time.time + Random.Range(8,17);
-            nextBuzz = Time.time + Random.Range(17,34);
         }
 
         void Update()
@@ -30,11 +29,6 @@ namespace TutupToko
                 thunder.pitch = Random.Range(.8f,1.1f);
                 thunder.Play();
                 nextThunder = Time.time + Random.Range(26,55);
-            }
-            if (!dark && Time.time > nextBuzz)
-            {
-                Flicker();
-                nextBuzz = Time.time + Random.Range(22,43);
             }
         }
 
@@ -78,7 +72,7 @@ namespace TutupToko
             }
             else
             {
-                emergency.intensity = .15f;
+                if (flicker) emergency.intensity = .15f;
                 shift.Sound(shift.sting,"Kayu gemetar");
                 yield return new WaitForSeconds(.85f);
                 emergency.intensity = 1.15f;

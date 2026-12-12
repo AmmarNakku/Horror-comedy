@@ -33,6 +33,7 @@ namespace TutupToko
         float walking, stride, stepTimer, stare;
         Vector3 rest;
         public bool Reaching { get; set; }
+        public bool Sapa { get; set; }
         public bool Frozen { get; set; }
 
         NavMeshPath path, probe;
@@ -125,7 +126,7 @@ namespace TutupToko
             {
                 float lift = i==0 ? sway : -sway;
                 knees[i].localRotation = Quaternion.Euler(Mathf.Max(0,lift)*21+Mathf.Abs(beat)*16,0,0);
-                elbows[i].localRotation = Quaternion.Euler(dance ? -68 : Reaching ? -5 : -12-Mathf.Abs(lift)*9,0,0);
+                elbows[i].localRotation = Quaternion.Euler(Sapa && i==1 ? -75 : dance ? -68 : Reaching ? -5 : -12-Mathf.Abs(lift)*9,0,0);
             }
             torso.localPosition = rest + Vector3.up * (.012f * breath + Mathf.Abs(sway) * .04f);
             leftLeg.localRotation = Quaternion.Euler(23*sway,0,0);
@@ -134,7 +135,8 @@ namespace TutupToko
             leftArm.localRotation = Quaternion.Slerp(leftArm.localRotation,
                 Quaternion.Euler(Frozen ? -17 : Reaching ? -68 : -19*sway,0,dance ? -60+beat*28 : -8),blend);
             rightArm.localRotation = Quaternion.Slerp(rightArm.localRotation,
-                Quaternion.Euler(Frozen ? 56 : Reaching ? -84 : -26 + 13*sway,0,dance ? 60+beat*28 : 9),blend);
+                Quaternion.Euler(Sapa ? -52 : Frozen ? 56 : Reaching ? -84 : -26 + 13*sway,0,
+                    Sapa ? 102+Mathf.Sin(Time.time*14)*19 : dance ? 60+beat*28 : 9),blend);
             head.localRotation = Quaternion.Slerp(head.localRotation,
                 Quaternion.Euler(Frozen ? -12 : 4*breath, 8*breath, Frozen ? 24 : -8+3*breath),blend);
             torso.localRotation = Quaternion.Euler(3 * walking, 0, Frozen ? -8 : 3*sway+beat*13);

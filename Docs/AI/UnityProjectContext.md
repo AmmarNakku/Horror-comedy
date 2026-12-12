@@ -19,7 +19,11 @@ Buka `Assets/TutupToko/Scenes/TutupToko.unity`. Scene ini berada di urutan perta
 | Suasana | Suasana.cs mengatur starter neon, guntur, kipas, detik jam, adegan gudang, dan penutup. Dua lampu lorong ikut padam saat sakelar gudang ditekan. |
 | Pernak-pernik | Jam, kalender, kipas, kresek, kabel dan tiga kamera CCTV. Kamera yang aktif ditentukan oleh Pekerjaan.cs. |
 | Pekerjaan shift | Susunan jalur dari balik rak ke tiap tugas, minuman, sampah, sapu, monitor, pintu kulkas dan tatakan kuning. Urutan tugas diacak tiap ronde. |
-| Antarmuka | Canvas, menu, judul, tugas, teks suara dan bidikan. Aktifkan panel Menu shift untuk mengatur tata letaknya di editor. |
+| Antarmuka / Dalam permainan | StatusShift menampilkan agenda enam langkah, bidikan, interaksi, komentar dan arah suara. Warna kemajuan dan bunyi tugas selesai dapat diganti di Inspector. |
+| Antarmuka / Jeda / Komposisi | Pilihan, pengaturan dan struk progres. Pekerjaan mengisi struk sesuai urutan tugas di ronde aktif. |
+| Antarmuka / Menu utama dan ending | Judul, pilihan dan panduan. Panggung menu menyimpan kamera, pose dan lampu untuk tiap ending. |
+| Sutradara horor komedi | Titik suara, sumber audio 3D dan kaleng lepas. Jeda Min dan Jeda Max mengatur detik antaradegan suasana, Tatapan mengatur durasi tatapan saat Si Kayu bebas bergerak. Interaksi cerita mengambil prioritas. |
+| Penjaga | Penjaga mengatur gerak kamera dan klip langkah berdasarkan posisi Z. Tangan menggerakkan senter, tangan kanan dan barang mengikuti langkah serta gerakan mouse. |
 
 Arah visual memakai hijau pudar pada rak dan dinding, kuning hangat pada benda penting, serta merah pada petunjuk arah dan lampu darurat. Kesan seram berasal dari langkah kayu dan pandangan yang terhalang. Komedi muncul ketika Si Kayu berhenti lalu memiringkan kepala.
 
@@ -32,6 +36,6 @@ Gunakan F untuk senter saat berjalan. Dekati meja piket di sisi pintu depan. Tek
 3. Setelah boneka membawa kunci, bunyikan bel dari depan meja lalu hadap pintu keluar. Menoleh saat langkah mendekat membuat boneka kabur. Ulangi dan tunggu benturan kunci. Ambil kunci dari meja untuk ending Kasir Baru.
 4. Ikuti boneka ke gudang dan ambil kunci di lantai untuk ending Ketinggalan. Tekan E pada tatakan kuning dekat bel untuk menyisihkan minuman jika menginginkan ending Teman Shift. Pilihan ini berlaku untuk kedua cara mendapatkan kunci.
 5. Tekan sakelar di dinding belakang gudang, kembali ke teras, hadap bagian bawah rolling door lalu tekan E. Bidik gembok dan tekan E. Setelah adegan akhir, tekan R untuk mengulang.
-6. Esc menjeda permainan. Gunakan C untuk teks suara, F untuk kedipan neon dan tombol minus atau sama dengan untuk sensitivitas. Q keluar dari aplikasi Windows saat jeda atau selesai.
+6. Esc membuka jeda. Gunakan W/S atau panah, lalu E atau Enter untuk memilih. R dan Q membuka konfirmasi ulang atau keluar saat jeda. Pengaturan tersedia dari jeda dan menu utama. Ubah volume, sensitivitas, teks suara, kedipan dan gerak kamera dengan A/D, panah atau klik. Esc kembali. PlayerPrefs menyimpan preferensi lokal dengan awalan Ketahuan.v1.
 
 Tes otomatis selama pengembangan menggunakan input keyboard virtual dan pemindahan kamera di Play Mode. Durasi 9–15 menit merupakan sasaran desain yang perlu diukur bersama pemain baru.
