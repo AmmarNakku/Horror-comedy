@@ -1,0 +1,37 @@
+# Ketahuan! — Tutup Toko
+
+Unity 6000.3.14f1 · Universal Render Pipeline 17.3 · Input System 1.19 · uGUI · Windows x64. Proyek ini memakai Unity Pipeline 1.1 untuk berkomunikasi dengan editor. Skrip game ada di Assembly-CSharp.
+
+Buka `Assets/TutupToko/Scenes/TutupToko.unity`. Scene ini berada di urutan pertama Build Settings. Semua objek, pencahayaan, dan UI sudah tersimpan di scene. Aset pendukung ada di `Assets/TutupToko`.
+
+## Panduan edit
+
+| Hierarchy | Pengaturan |
+| --- | --- |
+| Shift malam | Referensi antarobjek, petunjuk suara, durasi tunggu bel dan jarak turun pintu. |
+| Penjaga / Mata | CharacterController, kecepatan, sensitivitas, jarak interaksi dan FOV. Arahkan titik tengah ke collider milik Benda. |
+| Toko Senja, Kasir, Rak dan stok, Gudang, Teras dan jalan | Tata ruang, objek interaktif dan titik penempatan kunci. Edit prefab Rak dua sisi untuk mengubah seluruh rak sekaligus. |
+| Si Kayu | Prefab bersendi dengan siku, lutut, mata dan titik pegangan. Boneka.cs menghitung rute, menggerakkan sendi dan mengatur pandangan. Jelajah.cs mengatur perilaku bebas, reaksi pada benda serta pilihan persembunyian. |
+| Rute Si Kayu | Tujuan adegan dari bel menuju gudang. Boneka berjalan mengikuti jalur NavMesh antartujuan. Atur posisi Balik rak dan Intip agar boneka tersembunyi dari kamera awal. |
+| Navigasi Si Kayu | NavMeshSurface menggunakan aset Jalur toko dan sembilan titik persembunyian. Tempat sembunyi dipilih menurut jarak, jalur yang bisa dilalui serta garis pandang kamera. Setelah menggeser penghalang besar, perbarui NavMesh dan uji ulang titik tujuan. Bake awal menggunakan radius 0,243 m, tinggi 1,82 m, voxel 0,058 m dan collider statis. |
+| Barang fisik | Delapan barang dengan Rigidbody dan BoxCollider. Setiap barang bisa diedit melalui prefab. Meja piket dan meja obral terpisah dari barang yang dapat dibawa. |
+| Penjaga / Mata | Tangan.cs pada Penjaga mengatur senter, posisi tangan, kamera instan dan interaksi barang. CahayaDebu.shader mengatur berkas senter dan lampu meja. |
+| Suasana | Suasana.cs mengatur starter neon, guntur, kipas, detik jam, adegan gudang, dan penutup. Dua lampu lorong ikut padam saat sakelar gudang ditekan. |
+| Pernak-pernik | Jam, kalender, kipas, kresek, kabel dan tiga kamera CCTV. Kamera yang aktif ditentukan oleh Pekerjaan.cs. |
+| Pekerjaan shift | Susunan jalur dari balik rak ke tiap tugas, minuman, sampah, sapu, monitor, pintu kulkas dan tatakan kuning. Urutan tugas diacak tiap ronde. |
+| Antarmuka | Canvas, menu, judul, tugas, teks suara dan bidikan. Aktifkan panel Menu shift untuk mengatur tata letaknya di editor. |
+
+Arah visual memakai hijau pudar pada rak dan dinding, kuning hangat pada benda penting, serta merah pada petunjuk arah dan lampu darurat. Kesan seram berasal dari langkah kayu dan pandangan yang terhalang. Komedi muncul ketika Si Kayu berhenti lalu memiringkan kepala.
+
+## Uji ulang di Play Mode
+
+Gunakan F untuk senter saat berjalan. Dekati meja piket di sisi pintu depan. Tekan E untuk mengambil benda, arahkan ke permukaan datar lalu tekan E untuk menaruhnya. G melepas benda ke depan. Klik kiri menyalakan radio, memotret atau memakai dus sebagai tempat sembunyi. Klik lagi untuk keluar dari dus. Foto muncul sementara di HUD. Si Kayu dapat menyelidiki benda yang dilepas saat ia bebas bergerak. Ketika menjalankan adegan khusus, ia mendahulukan tujuan adegan.
+
+1. Tekan E, baca catatan di meja kasir, berjalan ke baki STOK dan tekan E sekali per kaleng. Ketiga baki berisi 3, 4, dan 5 kaleng.
+2. Selesaikan tugas sesuai petunjuk. Kumpulkan tiga kaleng di dekat gudang dan kembalikan ke kulkas. Ambil sapu dekat pintu depan lalu tahan E pada tumpukan kertas. Periksa monitor di ujung meja kasir, ganti kamera dengan A/D dan perhatikan Si Kayu selama dua detik. Esc menutup CCTV.
+3. Setelah boneka membawa kunci, bunyikan bel dari depan meja lalu hadap pintu keluar. Menoleh saat langkah mendekat membuat boneka kabur. Ulangi dan tunggu benturan kunci. Ambil kunci dari meja untuk ending Kasir Baru.
+4. Ikuti boneka ke gudang dan ambil kunci di lantai untuk ending Ketinggalan. Tekan E pada tatakan kuning dekat bel untuk menyisihkan minuman jika menginginkan ending Teman Shift. Pilihan ini berlaku untuk kedua cara mendapatkan kunci.
+5. Tekan sakelar di dinding belakang gudang, kembali ke teras, hadap bagian bawah rolling door lalu tekan E. Bidik gembok dan tekan E. Setelah adegan akhir, tekan R untuk mengulang.
+6. Esc menjeda permainan. Gunakan C untuk teks suara, F untuk kedipan neon dan tombol minus atau sama dengan untuk sensitivitas. Q keluar dari aplikasi Windows saat jeda atau selesai.
+
+Tes otomatis selama pengembangan menggunakan input keyboard virtual dan pemindahan kamera di Play Mode. Durasi 9–15 menit merupakan sasaran desain yang perlu diukur bersama pemain baru.
