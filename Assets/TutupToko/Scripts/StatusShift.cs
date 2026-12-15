@@ -10,10 +10,15 @@ namespace TutupToko
         public RectTransform panel, tombol, pesan, suara;
         public Text label, kunci, tanda;
         public Image[] tahap;
+        public Image[] penandaTahap;
+        public Image ikonTugas;
+        public Sprite centang, titikAktif;
+        public Sprite ikonStok, ikonKulkas, ikonSapu, ikonCctv, ikonKunci, ikonLampu, ikonPintu;
         public Image titik, tahan;
         public Color emas, pucat, hijau;
         public AudioSource cek;
         int last = -1;
+        bool tampilBeres;
         string lastPrompt, lastMessage, lastSound;
         float since;
 
@@ -30,17 +35,25 @@ namespace TutupToko
             int done=Langkah(shift);
             if (done!=last)
             {
-                if(last>=0) cek.Play();
+                tampilBeres=last>=0 && done>last;
+                if(tampilBeres) cek.Play();
                 last=done;
                 since=Time.time;
-                label.text=done==6 ? "TOKO TUTUP" : "SHIFT MALAM     /     0"+(done+1)+"   DARI   06";
+                label.text=done==6 ? "TOKO TUTUP" : "SHIFT MALAM";
                 for(int i=0;i<tahap.Length;i++)
-                    tahap[i].color=i<done ? hijau : i==done ? emas : new Color(1,1,1,.21f);
+                {
+                    tahap[i].color=i<done ? hijau : i==done ? emas : new Color(.08f,.12f,.11f);
+                    var penanda=penandaTahap[i];
+                    penanda.enabled=i<=done;
+                    penanda.sprite=i<done ? centang : titikAktif;
+                }
             }
+            var ikon=IkonSaatIni();
+            if(ikonTugas.sprite!=ikon) ikonTugas.sprite=ikon;
             float t=Time.time-since;
             if(t<2) panel.anchoredPosition=new Vector2(32-21*Mathf.Exp(-9*t),-28);
-            tanda.gameObject.SetActive(last>0 && t<1.7f);
-            if(t<1.7f) tanda.color=new Color(hijau.r,hijau.g,hijau.b,Mathf.Clamp01((1.7f-t)*3));
+            tanda.gameObject.SetActive(tampilBeres && t<1.7f);
+            if(t<1.7f) tanda.color=new Color(.19f,.30f,.20f,Mathf.Clamp01((1.7f-t)*3));
             string prompt=shift.Prompt;
             if (lastPrompt!=prompt)
             {
@@ -70,6 +83,24 @@ namespace TutupToko
                 Fit(suara,shift.caption);
             }
             titik.gameObject.SetActive(!shift.jobs.Monitoring && !shift.player.hands.Hidden);
+        }
+
+        Sprite IkonSaatIni()
+        {
+            var stage=shift.Stage;
+            if(stage<=BeresStok) return ikonStok;
+            if(stage==Rapikan)
+            {
+                return shift.jobs.Sekarang switch
+                {
+                    Pekerjaan.Tugas.Kulkas => ikonKulkas,
+                    Pekerjaan.Tugas.Lantai => ikonSapu,
+                    _ => ikonCctv
+                };
+            }
+            if(stage<Gudang) return ikonKunci;
+            if(stage==Gudang) return ikonLampu;
+            return ikonPintu;
         }
 
         static void Fit(RectTransform box, Text text)
