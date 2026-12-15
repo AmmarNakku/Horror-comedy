@@ -39,6 +39,7 @@ namespace TutupToko
         public float bellDelay = 1.65f;
 
         bool paused, called, noticed, chase, revealed, returned, playful;
+        bool pencurianDimulai;
         bool counting, atCorner, retreating;
         int stock, routeIndex, copied;
         float timer, hintTimer, captionUntil, messageUntil, lastBell, jingleTime;
@@ -390,8 +391,15 @@ namespace TutupToko
                     }
                     break;
                 case Tahap.Ambil:
-                    if (!atCorner) { atCorner = doll.Go(doll.peek); break; }
-                    if (!doll.Go(path[routeIndex])) break;
+                    if (!pencurianDimulai)
+                    {
+                        Vector3 jarakKasir = bell.transform.position - pos;
+                        jarakKasir.y = 0;
+                        if (jarakKasir.sqrMagnitude > 3.8f * 3.8f) break;
+                        pencurianDimulai = true;
+                    }
+                    if (!atCorner) { atCorner = doll.Go(doll.peek, true); break; }
+                    if (!doll.Go(path[routeIndex], routeIndex > 0)) break;
                     if (routeIndex > 0) { routeIndex--; break; }
                     key.transform.SetParent(doll.grip,false);
                     key.transform.localPosition = Vector3.zero;

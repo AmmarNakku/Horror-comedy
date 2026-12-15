@@ -162,6 +162,8 @@ namespace TutupToko
             beep.Play();
             if (!Monitoring)
             {
+                stareTime = 0;
+                doll.Frozen = false;
                 Goal();
                 return;
             }
@@ -188,7 +190,7 @@ namespace TutupToko
                 doll.Face(kamera[channel].transform.position);
                 doll.Frozen = true;
                 stareTime += Time.deltaTime;
-                if (stareTime > 1.9f)
+                if (stareTime > .85f)
                 {
                     CameraView(-1);
                     Finish("Lho, dia juga lagi lihat CCTV?");
@@ -263,7 +265,16 @@ namespace TutupToko
                 Begin();
                 return false;
             }
-            if (arrived && Sekarang != Tugas.Rekaman && (!BawaSapu || helped || count == 0))
+            if (Sekarang == Tugas.Rekaman)
+            {
+                if (!Monitoring) return false;
+                if (!arrived && doll.Go(route[next], true)) arrived = ++next == route.Length;
+                Monitor();
+                return false;
+            }
+            if (!arrived && (Sekarang == Tugas.Kulkas ? count == 0 : !BawaSapu))
+                return false;
+            if (arrived && (!BawaSapu || helped || count == 0))
             {
                 doll.roam.Think(watched);
                 if (BawaSapu) Sweep();
@@ -287,7 +298,6 @@ namespace TutupToko
                 doll.Face(Sekarang == Tugas.Kulkas ? pintuKulkas.position : shift.player.transform.position);
                 doll.Reaching = Sekarang == Tugas.Kulkas;
             }
-            if (Monitoring) Monitor();
             if (BawaSapu)
             {
                 if (arrived && !helped && sampah[0].activeSelf && count > 0 && doll.confidence > .25f)
