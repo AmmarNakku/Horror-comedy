@@ -93,7 +93,7 @@ namespace TutupToko
                 doll.Startle();
                 doll.Reaching = false;
                 doll.Frozen = true;
-                shift.Sound(shift.sting,"Kayu berderit");
+                shift.Sound(shift.sting,"Kain berdesir");
                 return;
             }
             if (Interested && !target.Held)

@@ -98,7 +98,7 @@ namespace TutupToko
         public string Prompt(Benda item)
         {
             if (item.jenis == Hadiah)
-                return Berbagi ? "Untuk Si Kayu" : "E   Sisihkan satu minuman untuk Si Kayu";
+                return Berbagi ? "Untuk Si Tudung" : "E   Sisihkan satu minuman untuk Si Tudung";
             if (!Active || leaving) return "";
             switch (item.jenis)
             {
@@ -169,7 +169,7 @@ namespace TutupToko
             }
             kamera[channel].enabled = true;
             nomor.text = $"REC    /    CAM 0{channel+1}     {kamera[channel].name.ToUpperInvariant()}";
-            shift.objective.text = "Temukan Si Kayu yang mengintip monitor";
+            shift.objective.text = "Temukan Si Tudung yang mengintip monitor";
         }
 
         void Monitor()
@@ -207,7 +207,7 @@ namespace TutupToko
             next = Mathf.Min(next - 1, route.Length - 2);
             doll.Frozen = doll.Reaching = false;
             shift.Notice(line,4);
-            shift.objective.text = "Dengarkan langkah Si Kayu";
+            shift.objective.text = "Dengarkan desir Si Tudung";
             doll.Befriend();
         }
 
@@ -285,7 +285,7 @@ namespace TutupToko
                 spotted = true;
                 doll.Startle();
                 caughtUntil = Time.time + .85f + doll.fear;
-                shift.Sound(shift.sting,"Sendi kayu berderit");
+                shift.Sound(shift.sting,"Kain berdesir");
             }
             doll.Frozen = Time.time < caughtUntil;
             if (doll.Frozen) doll.Face(shift.player.transform.position);

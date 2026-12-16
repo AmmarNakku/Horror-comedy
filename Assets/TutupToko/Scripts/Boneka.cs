@@ -5,11 +5,10 @@ namespace TutupToko
 {
     public class Boneka : MonoBehaviour
     {
-        public Transform torso, head, leftArm, rightArm, leftLeg, rightLeg, grip;
+        public Transform torso, head, grip;
         public AudioSource footsteps;
         public Transform[] route;
         public Transform peek, copy, gap, hiding;
-        public Transform[] eyelids, elbows, knees;
         public Jelajah roam;
         public float walkSpeed = 1.55f;
         public float runSpeed = 3.6f;
@@ -30,7 +29,7 @@ namespace TutupToko
             fear *= .5f;
         }
 
-        float walking, stride, stepTimer, stare;
+        float walking, stride, stepTimer, stare, drift;
         Vector3 rest;
         public bool Reaching { get; set; }
         public bool Sapa { get; set; }
@@ -39,7 +38,7 @@ namespace TutupToko
         NavMeshPath path, probe;
         readonly Vector3[] corners = new Vector3[48];
         int corner, length;
-        float blinkAt, retryAt;
+        float retryAt;
         Vector3 lastGoal = Vector3.positiveInfinity;
 
         void Awake()
@@ -47,7 +46,6 @@ namespace TutupToko
             path = new NavMeshPath();
             probe = new NavMeshPath();
             rest = torso.localPosition;
-            blinkAt = Time.time + 3;
         }
 
         public bool Seen(Camera camera)
@@ -105,7 +103,7 @@ namespace TutupToko
             {
                 footsteps.pitch = Random.Range(.86f,1.08f);
                 footsteps.Play();
-                stepTimer = .51f / walking;
+                stepTimer = .64f / walking;
             }
             return false;
         }
@@ -113,33 +111,31 @@ namespace TutupToko
         void LateUpdate()
         {
             if (Time.timeScale == 0) return;
-            stride += Time.deltaTime * walking * 6.2f;
-            float sway = Mathf.Sin(stride) * walking;
-            float breath = Mathf.Sin(Time.time * 2.5f);
-            bool dance = roam && roam.Dancing;
-            float beat = dance ? Mathf.Sin(Time.time * 10.47f) : 0;
-            if(Time.time > blinkAt+.16f) blinkAt = Time.time + Random.Range(2.3f,5f);
-            float blink = 1 - Mathf.Clamp01(Mathf.Abs(Time.time-blinkAt-.08f)/.08f);
-            foreach(var lid in eyelids)
-                lid.localScale = new Vector3(1,Frozen ? 1.11f : 1-.94f*blink,1);
-            for(int i=0;i<knees.Length;i++)
-            {
-                float lift = i==0 ? sway : -sway;
-                knees[i].localRotation = Quaternion.Euler(Mathf.Max(0,lift)*21+Mathf.Abs(beat)*16,0,0);
-                elbows[i].localRotation = Quaternion.Euler(Sapa && i==1 ? -75 : dance ? -68 : Reaching ? -5 : -12-Mathf.Abs(lift)*9,0,0);
-            }
-            torso.localPosition = rest + Vector3.up * (.012f * breath + Mathf.Abs(sway) * .04f);
-            leftLeg.localRotation = Quaternion.Euler(23*sway,0,0);
-            rightLeg.localRotation = Quaternion.Euler(-23*sway,0,0);
             float blend = 1 - Mathf.Exp(-12 * Time.deltaTime);
-            leftArm.localRotation = Quaternion.Slerp(leftArm.localRotation,
-                Quaternion.Euler(Frozen ? -17 : Reaching ? -68 : -19*sway,0,dance ? -60+beat*28 : -8),blend);
-            rightArm.localRotation = Quaternion.Slerp(rightArm.localRotation,
-                Quaternion.Euler(Sapa ? -52 : Frozen ? 56 : Reaching ? -84 : -26 + 13*sway,0,
-                    Sapa ? 102+Mathf.Sin(Time.time*14)*19 : dance ? 60+beat*28 : 9),blend);
-            head.localRotation = Quaternion.Slerp(head.localRotation,
-                Quaternion.Euler(Frozen ? -12 : 4*breath, 8*breath, Frozen ? 24 : -8+3*breath),blend);
-            torso.localRotation = Quaternion.Euler(3 * walking, 0, Frozen ? -8 : 3*sway+beat*13);
+            drift = Mathf.Lerp(drift, walking, blend);
+            stride += Time.deltaTime * (2.7f + drift * 2f);
+            float bob = Frozen ? .013f : .054f;
+            Vector3 offset = Vector3.up * (Mathf.Sin(stride) * bob + drift * .06f);
+            Vector3 tilt = new Vector3(drift * 7f, 0, Mathf.Sin(stride) * (2f + drift * 2f));
+            if (Reaching)
+            {
+                tilt.x = 14f;
+                offset.z = .11f;
+            }
+            if (Sapa)
+            {
+                tilt = new Vector3(Mathf.Sin(Time.time * 11f) * 13f, 0, 9f);
+                offset.y += .1f;
+            }
+            else if (roam.Dancing)
+            {
+                float beat = Time.time * 10.47f;
+                tilt = new Vector3(3f, Mathf.Sin(beat * .5f) * 17f, Mathf.Sin(beat) * 18f);
+                offset += new Vector3(Mathf.Sin(beat) * .1f, Mathf.Abs(Mathf.Sin(beat)) * .11f, 0);
+            }
+            else if (Frozen) tilt = new Vector3(-7f, 0, -9f);
+            torso.localPosition = Vector3.Lerp(torso.localPosition, rest + offset, blend);
+            torso.localRotation = Quaternion.Slerp(torso.localRotation, Quaternion.Euler(tilt), blend);
             walking = 0;
         }
     }

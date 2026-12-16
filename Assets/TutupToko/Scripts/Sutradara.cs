@@ -98,7 +98,7 @@ namespace TutupToko
                     if (t>.48f && beat==0)
                     {
                         beat++;
-                        if(shift.message.text.Length==0) shift.Notice("Dia... dadah?",2);
+                        if(shift.message.text.Length==0) shift.Notice("Dia... mengangguk?",2);
                     }
                     if (t>1.65f) { shift.doll.roam.Sembunyi(); Rest(); }
                     return;
@@ -110,7 +110,7 @@ namespace TutupToko
                     {
                         langkah.transform.position=Vector3.MoveTowards(langkah.transform.position,shift.player.transform.position,.52f);
                         langkah.pitch=.82f+.08f*beat++;
-                        if (beat==1) shift.Sound(langkah,"Ada langkah lain");
+                        if (beat==1) shift.Sound(langkah,"Ada desir kain");
                         else langkah.Play();
                     }
                     if (t>1.45f && beat==3)

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ketahuan! — Tutup Toko</title>
+  <style>
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #101916;
+      color: #f0e2be;
+      font: 600 16px system-ui, sans-serif;
+    }
+    body { display: grid; place-items: center; }
+    #game { position: relative; width: min(100vw, calc(100vh * 16 / 9)); aspect-ratio: 16 / 9; }
+    canvas { display: block; width: 100%; height: 100%; outline: none; background: #101916; }
+    #loading {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-content: center;
+      justify-items: center;
+      gap: 12px;
+      padding: 16px;
+      text-align: center;
+      background: #101916;
+    }
+    #loading[hidden] { display: none; }
+    progress { width: min(220px, 70vw); height: 9px; accent-color: #eab458; }
+  </style>
+</head>
+<body>
+  <main id="game">
+    <canvas id="unity-canvas" width="{{{ WIDTH }}}" height="{{{ HEIGHT }}}" tabindex="0"
+            aria-label="Ketahuan! — Tutup Toko"></canvas>
+    <div id="loading">
+      <span id="status" role="status">Memuat Toko Senja…</span>
+      <progress id="progress" max="1" value="0" aria-label="Progres pemuatan"></progress>
+    </div>
+  </main>
+  <script>
+    const canvas = document.getElementById("unity-canvas");
+    const loading = document.getElementById("loading");
+    const status = document.getElementById("status");
+    const progress = document.getElementById("progress");
+    const loader = document.createElement("script");
+    const config = {
+      dataUrl: "Build/{{{ DATA_FILENAME }}}",
+      frameworkUrl: "Build/{{{ FRAMEWORK_FILENAME }}}",
+#if USE_WASM
+      codeUrl: "Build/{{{ CODE_FILENAME }}}",
+#endif
+      streamingAssetsUrl: "StreamingAssets",
+      companyName: {{{ JSON.stringify(COMPANY_NAME) }}},
+      productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
+      productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}},
+      devicePixelRatio: Math.min(window.devicePixelRatio || 1, 1.25)
+    };
+
+    function showLoadError(error) {
+      console.error(error);
+      status.textContent = "Game gagal dimuat. Muat ulang halaman untuk mencoba lagi.";
+      progress.hidden = true;
+    }
+
+    canvas.addEventListener("pointerdown", () => canvas.focus({ preventScroll: true }));
+    loader.addEventListener("load", () => {
+      createUnityInstance(canvas, config, (value) => { progress.value = value; })
+        .then(() => { loading.hidden = true; })
+        .catch(showLoadError);
+    });
+    loader.addEventListener("error", () => showLoadError("Unity loader failed to load."));
+    loader.src = "Build/{{{ LOADER_FILENAME }}}";
+    document.body.appendChild(loader);
+  </script>
+</body>
+</html>

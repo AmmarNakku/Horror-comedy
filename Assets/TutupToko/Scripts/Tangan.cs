@@ -118,7 +118,7 @@ namespace TutupToko
             };
             bool give = item && item.jenis == Benda.Jenis.Hadiah &&
                 Held.jenis == Barang.Jenis.Kaleng && !shift.jobs.Berbagi;
-            shift.Prompt = (give ? "E   Beri Si Kayu minuman" : "E   Taruh") + "    G   Lepas" + extra;
+            shift.Prompt = (give ? "E   Beri Si Tudung minuman" : "E   Taruh") + "    G   Lepas" + extra;
             if (takingPhoto) return true;
             if (give && interact)
             {

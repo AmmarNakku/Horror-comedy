@@ -327,7 +327,7 @@ namespace TutupToko
             if (copied >= copies.Length || timer < .75f + doll.Hesitation) return;
             if (watched)
             {
-                if (!noticed) Sound(sting,"Kayu berderit");
+                if (!noticed) Sound(sting,"Kain berdesir");
                 doll.Startle();
                 noticed = retreating = true;
                 doll.Reaching = false;
@@ -432,7 +432,7 @@ namespace TutupToko
                     }
                     else if (hintTimer > 13)
                     {
-                        Notice(called ? "Punggungi meja kasir dan dengarkan langkahnya." : "Bunyikan bel kasir atau dekati dia di pintu gudang.",5);
+                        Notice(called ? "Punggungi meja kasir dan dengarkan desir kain." : "Bunyikan bel kasir atau dekati dia di pintu gudang.",5);
                         hintTimer = 0;
                     }
                     break;
@@ -447,7 +447,7 @@ namespace TutupToko
                     }
                     if (subtitles && timer > .45f && timer < 1.5f)
                     {
-                        caption.text = "[ Langkah kayu mendekat ]";
+                        caption.text = "[ Desir kain mendekat ]";
                         captionUntil = Time.time + 1.2f;
                     }
                     if (doll.Go(path[routeIndex]))

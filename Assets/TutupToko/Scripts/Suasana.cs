@@ -73,7 +73,7 @@ namespace TutupToko
             else
             {
                 if (flicker) emergency.intensity = .15f;
-                shift.Sound(shift.sting,"Kayu gemetar");
+                shift.Sound(shift.sting,"Kain bergetar");
                 yield return new WaitForSeconds(.85f);
                 emergency.intensity = 1.15f;
                 shift.Notice("Kamu juga takut gelap?");
